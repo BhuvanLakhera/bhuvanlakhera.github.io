@@ -1,0 +1,55 @@
+{
+  "source_filename": "Go2_Campus_Tour_Edited.mp4",
+  "source_sha256": "957201ae1cc08f1f970152837e75fd9a814d7da4a38decfa45a0f3b7a7fdb80f",
+  "source": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 1920,
+        "height": 1080,
+        "pix_fmt": "yuv420p",
+        "r_frame_rate": "30/1",
+        "nb_frames": "4317"
+      },
+      {
+        "codec_name": "aac",
+        "codec_type": "audio",
+        "r_frame_rate": "0/0",
+        "nb_frames": "6747"
+      }
+    ],
+    "format": {
+      "duration": "143.914000",
+      "size": "193965680"
+    }
+  },
+  "web_video": "media/recordings/campus-tour.mp4",
+  "web_sha256": "8f4c21ed98c188bf056cd96ab13a4ae428fab2370fe7466eaea34503a8953c11",
+  "web": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 1280,
+        "height": 720,
+        "pix_fmt": "yuv420p",
+        "r_frame_rate": "30/1",
+        "nb_frames": "4317"
+      }
+    ],
+    "format": {
+      "duration": "143.900000",
+      "size": "34597628"
+    }
+  },
+  "poster": "media/recordings/campus-tour.jpg",
+  "poster_sha256": "79cc0851fdb0141d260d0e79f98b66c7a14514d761f55932f55a9b28ae92b33e",
+  "poster_source_time_seconds": 94,
+  "processing": "Resized to 1280x720, H.264 yuv420p, original 30 fps frame count and sequence retained, audio removed, faststart MP4. No new cuts or speed changes. Existing speed labels retained.",
+  "evidence_scope": "User-supplied edited campus field demonstration. Tether and handlers visible; no scored benchmark or autonomous route-planning claim. Media publication permissions and rights require owner confirmation before push."
+}
