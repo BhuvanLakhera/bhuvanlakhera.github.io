@@ -9,15 +9,19 @@
 @media(max-width:800px){.flow-steps,.case-sequence{grid-template-columns:1fr 1fr}.flow-steps>div:nth-child(2):after{display:none}.terrain-grid{gap:10px}.observation-grid{gap:10px}}
 @media(max-width:520px){.evidence-rows>div{grid-template-columns:24px minmax(0,1fr);gap:7px}.evidence-rows a{grid-column:2}.terrain-grid,.tradeoff-grid,.observation-grid,.experiment-arms,.flow-steps,.case-sequence{grid-template-columns:1fr}.flow-steps>div:after{display:none}.metric-pair strong{font-size:1.65rem}.tradeoff-grid{gap:12px}.metric-compare{padding:14px}.arch-grid>div{padding:10px 7px}.arch-grid strong{font-size:12.5px}.arch-grid small{font-size:11px}}
 
-/* Original research figures: preserve aspect ratio and readable chart labels. */
+/* Original research figures: complete previews and optional detailed inspection. */
 .research-figure{margin-top:20px;min-width:0}
-.figure-scroll{overflow-x:auto;overscroll-behavior-x:contain;border:1px solid var(--line);background:var(--white);border-radius:5px}
+.figure-preview{display:block;border:1px solid var(--line);border-radius:5px;background:var(--white)}
+.research-figure .figure-preview>img{display:block;width:100%;max-width:100%;height:auto;min-width:0}
+.figure-inspection{margin-top:12px;font-size:13px;color:var(--muted)}
+.figure-inspection>summary{cursor:pointer;color:var(--blue);font-weight:650;padding:8px 0}
+.figure-scroll{overflow-x:auto;overscroll-behavior-x:contain;border:1px solid var(--line);background:var(--white);border-radius:5px;max-width:100%}
 .figure-scroll img{display:block;width:100%;min-width:880px;max-width:none;height:auto}
 .figure-scroll.dense img{min-width:1080px}
 .research-figure figcaption{margin-top:12px;max-width:100%}
 .research-figure .links{margin-top:9px;font-size:13px}
-.figure-instruction{font-size:12px;color:var(--muted);margin:9px 0 0}
+.figure-instruction,.table-instruction{font-size:12px;color:var(--muted);margin:8px 0}
 .evidence-summary{font-size:15px;color:var(--muted);margin-top:18px}
 .evidence-summary strong{color:var(--ink)}
 .tech-body .research-figure{margin-top:15px}
-@media(max-width:520px){.figure-scroll img{min-width:880px}.figure-scroll.dense img{min-width:1080px}.evidence-summary{font-size:14px}}
+@media(max-width:520px){.evidence-summary{font-size:14px}}
