@@ -97,3 +97,5 @@ thead th,.total,.code-block,.arch-grid .arch-actor{background:var(--soft);color:
 .table-scroll th,.table-scroll td{overflow-wrap:anywhere}
 .table-scroll table{min-width:30rem}
 @media(max-width:540px){.figure-dialog{padding:8px;max-height:95dvh}.figure-toolbar button{padding:5px 7px}}
+.video-play-fallback{margin:8px 12px 0}
+.video-play-fallback[hidden]{display:none}

@@ -418,18 +418,18 @@
       "source_video_duration": null,
       "source_video_packets": 2813,
       "source_decoded_frames": 2813,
-      "output_decoded_frames": 1709,
+      "output_decoded_frames": 1130,
       "video": "media/recordings/staircase-playback.mp4",
-      "video_sha256": "a368f32a8834cb581a966407cb0fde13c7483c5f9da66530ff7aeca2e8d85b97",
-      "bytes": 4754115,
-      "video_duration": 67.984063,
-      "output_video_packets": 1709,
+      "video_sha256": "fd41b24e35e160bacd98a230553715203431fa5ff2237796d31be4a4c3dd85b7",
+      "bytes": 4688341,
+      "video_duration": 44.282,
+      "output_video_packets": 1130,
       "width": 960,
       "height": 516,
       "poster": "media/recordings/staircase-playback.jpg",
-      "poster_sha256": "fd366ea1222753b1be10eee95390a64b596c0dcd4da124960c95f1cbaa82d36e",
-      "poster_time_seconds": 27.77,
-      "poster_bytes": 15752,
+      "poster_sha256": "36000c7a751fb0864b82091b74795388249c4a31c9a23efd068a18f8ef120175",
+      "poster_time_seconds": 2.0,
+      "poster_bytes": 45392,
       "full_supplied_visual_timeline": false,
       "speed_changed": false,
       "frame_interpolation": false,
@@ -443,10 +443,14 @@
         "bytes": 3780118
       },
       "excerpt_interval_seconds": [
-        0,
-        68
+        67,
+        111.297
       ],
-      "display_duration_seconds": 68
+      "display_duration_seconds": 44,
+      "first_retained_source_frame_seconds": 67.014,
+      "last_retained_source_frame_seconds": 111.296,
+      "poster_source_time_seconds": 69.014,
+      "excerpt_end": "Original ending"
     }
   ],
   "approved_for_actuation": false

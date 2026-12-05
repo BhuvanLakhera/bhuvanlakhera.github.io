@@ -3,127 +3,217 @@
 
 const recordings = [...document.querySelectorAll('video')];
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
+const hover = matchMedia('(any-hover: hover)');
 const automaticToggle = document.querySelector('[data-autoplay-toggle]');
+const siteHeader = document.querySelector('.site-header');
 const storageKey = 'portfolio-autoplay';
-let preference;
-try { preference = localStorage.getItem(storageKey); } catch {}
-let enabled = preference === 'off' ? false : preference === 'on' || !motion.matches;
 const states = new Map();
-const visibleDetails = video =>
-  ![...document.querySelectorAll('details:not([open])')].some(details => details.contains(video));
+let preference = null;
+try { preference = localStorage.getItem(storageKey); } catch {}
+let scheduled = false;
 
-function stop(video, state) {
-  if (state.auto || !video.paused) {
-    state.stopped = !video.paused;
-    state.auto = false;
+function automaticEnabled() {
+  return preference === 'on' || (preference !== 'off' && !motion.matches);
+}
+
+function syncToggle() {
+  automaticToggle?.setAttribute('aria-pressed', String(automaticEnabled()));
+}
+
+function schedulePlayback() {
+  if (scheduled || !recordings.length) return;
+  scheduled = true;
+  requestAnimationFrame(refreshPlayback);
+}
+
+// Measure the visible part against the smaller of the video and usable viewport.
+function visibility(video) {
+  if (video.closest('details:not([open])') || !video.getClientRects().length) return {fraction: 0, height: 0};
+  const rect = video.getBoundingClientRect();
+  const view = visualViewport;
+  const top = Math.max(view?.offsetTop ?? 0, siteHeader?.getBoundingClientRect().bottom ?? 0);
+  const bottom = (view?.offsetTop ?? 0) + (view?.height ?? innerHeight);
+  const left = view?.offsetLeft ?? 0;
+  const right = left + (view?.width ?? innerWidth);
+  const height = Math.max(0, Math.min(bottom, rect.bottom) - Math.max(top, rect.top));
+  const width = Math.max(0, Math.min(right, rect.right) - Math.max(left, rect.left));
+  const available = Math.min(bottom - top, rect.height);
+  if (available <= 0 || width < rect.width / 2) return {fraction: 0, height: 0};
+  return {fraction: height / available, height};
+}
+
+function stopAutomatic(video, state) {
+  if (state.mode !== 'automatic') return;
+  state.attempt++;
+  state.mode = 'idle';
+  video.loop = false;
+  if (!video.paused) {
+    state.expectedPauses++;
     video.pause();
-    video.loop = false;
   }
 }
 
-function refreshPlayback() {
-  const manual = [...states].some(([video, state]) => !video.paused && !state.auto);
-  const eligible = enabled && !document.hidden && !manual
-    ? [...states].filter(([video, state]) => state.ratio >= .5 && !state.held && !state.blocked && visibleDetails(video))
-      .sort((a, b) => b[1].ratio - a[1].ratio).slice(0, 2)
-    : [];
-  const selected = new Set(eligible.map(([video]) => video));
-  for (const [video, state] of states) {
-    if ((state.auto && !selected.has(video)) || (!visibleDetails(video) && !video.paused)) stop(video, state);
+function showFailure(state, error, automatic) {
+  if (error.name === 'NotAllowedError' && automatic) {
+    state.denied = true;
+    state.playButton.hidden = false;
+  } else if (error.name !== 'AbortError' && error.name !== 'NotAllowedError' && state.error) {
+    state.error.hidden = false;
   }
-  for (const [video, state] of eligible) {
-    if (!video.paused || state.auto) continue;
-    state.auto = true;
-    video.muted = true;
-    video.loop = true;
-    const result = video.play();
-    result?.catch(error => {
-      if (error.name !== 'AbortError') state.blocked = true;
-      if (video.paused) {
-        state.auto = false;
-        video.loop = false;
-      }
-    });
+}
+
+function startPlayback(video, state, automatic) {
+  const attempt = ++state.attempt;
+  state.mode = automatic ? 'automatic' : 'manual';
+  video.defaultMuted = true;
+  video.muted = true;
+  video.playsInline = true;
+  video.loop = automatic;
+  video.play()?.catch(error => {
+    if (attempt !== state.attempt) return;
+    state.mode = 'idle';
+    video.loop = false;
+    // A new visibility entry can retry an interrupted request. Policy denials wait for a gesture.
+    state.interrupted = automatic;
+    showFailure(state, error, automatic);
+    schedulePlayback();
+  });
+}
+
+function refreshPlayback() {
+  scheduled = false;
+  const manual = [...states].some(([video, state]) => state.mode === 'manual' && !video.paused);
+  const eligible = [];
+  for (const [video, state] of states) {
+    const {fraction, height} = visibility(video);
+    if (height === 0) {
+      state.interrupted = false;
+      state.hovered = false;
+    }
+    const onScreen = fraction >= .4 && height >= 36;
+    const pointerOver = state.hovered && hover.matches && height > 0;
+    if (automaticEnabled() && !document.hidden && !manual && (onScreen || pointerOver) &&
+        !state.held && !state.denied && !state.interrupted && !video.error) {
+      eligible.push({video, state, score: fraction + (pointerOver ? 2 : 0)});
+    }
+  }
+  eligible.sort((a, b) => b.score - a.score);
+  const selected = new Set(eligible.slice(0, 2).map(entry => entry.video));
+  for (const [video, state] of states) {
+    if (!selected.has(video)) stopAutomatic(video, state);
+  }
+  for (const video of selected) {
+    const state = states.get(video);
+    if (video.paused && state.mode === 'idle') startPlayback(video, state, true);
   }
 }
 
 for (const video of recordings) {
-  const state = {ratio: 0, held: false, auto: false, stopped: false, blocked: false};
+  const playButton = document.createElement('button');
+  playButton.type = 'button';
+  playButton.className = 'btn secondary video-play-fallback';
+  playButton.textContent = 'Play video';
+  playButton.hidden = true;
+  video.after(playButton);
+  const state = {
+    mode: 'idle', attempt: 0, expectedPauses: 0, held: false, hovered: false,
+    denied: false, interrupted: false, playButton,
+    error: video.closest('.video-card')?.querySelector('.video-error')
+  };
   states.set(video, state);
-  const error = video.closest('.video-card')?.querySelector('.video-error');
+  video.addEventListener('pointerenter', event => {
+    if (event.pointerType === 'touch') return;
+    state.hovered = true;
+    schedulePlayback();
+  });
+  video.addEventListener('pointerleave', () => {
+    state.hovered = false;
+    schedulePlayback();
+  });
   video.addEventListener('play', () => {
-    if (!state.auto) {
-      state.held = false;
-      state.blocked = false;
-      video.loop = false;
-      refreshPlayback();
-    }
+    if (video.paused || state.mode === 'automatic') return;
+    state.mode = 'manual';
+    state.held = false;
+    state.denied = false;
+    state.interrupted = false;
+    video.loop = false;
+    playButton.hidden = true;
+    schedulePlayback();
   });
   video.addEventListener('pause', () => {
-    if (!state.stopped && !video.ended) {
+    if (state.expectedPauses) {
+      state.expectedPauses--;
+      return;
+    }
+    if (video.paused) {
+      state.attempt++;
       state.held = true;
-      state.auto = false;
+      state.mode = 'idle';
       video.loop = false;
+      schedulePlayback();
     }
-    state.stopped = false;
-    refreshPlayback();
   });
-  video.addEventListener('ended', refreshPlayback);
+  video.addEventListener('ended', () => {
+    state.mode = 'idle';
+    state.held = true;
+    schedulePlayback();
+  });
   video.addEventListener('error', () => {
-    state.auto = false;
-    state.blocked = true;
-    if (error) error.hidden = false;
-    refreshPlayback();
+    stopAutomatic(video, state);
+    state.mode = 'idle';
+    if (state.error) state.error.hidden = false;
+    schedulePlayback();
   });
-  video.addEventListener('loadeddata', () => { if (error) error.hidden = true; });
-  error?.querySelector('button')?.addEventListener('click', () => {
-    state.auto = false;
-    state.blocked = false;
+  video.addEventListener('loadeddata', () => { if (state.error) state.error.hidden = true; });
+  const playManually = (reload) => {
     state.held = false;
-    video.load();
-    video.play()?.catch(error => {
-      if (error.name !== 'NotAllowedError') {
-        const notice = video.closest('.video-card')?.querySelector('.video-error');
-        if (notice) notice.hidden = false;
-      }
-    });
-  });
+    state.denied = false;
+    state.interrupted = false;
+    if (reload) video.load();
+    startPlayback(video, state, false);
+  };
+  playButton.addEventListener('click', () => playManually(false));
+  state.error?.querySelector('button')?.addEventListener('click', () => playManually(true));
 }
 
-if ('IntersectionObserver' in window && recordings.length) {
-  const observer = new IntersectionObserver(entries => {
-    for (const entry of entries) {
-      const video = entry.target;
-      const state = states.get(video);
-      if (entry.intersectionRatio < .5 && state.ratio >= .5) state.blocked = false;
-      state.ratio = entry.intersectionRatio;
-      if (state.ratio === 0 && !state.auto && !video.paused) stop(video, state);
-    }
-    refreshPlayback();
-  }, {threshold: Array.from({length: 21}, (_, n) => n / 20)});
-  recordings.forEach(video => observer.observe(video));
-} else if (automaticToggle) {
-  automaticToggle.disabled = true;
-}
-
-function updateToggle() {
-  automaticToggle?.setAttribute('aria-pressed', String(enabled));
-  refreshPlayback();
-}
 automaticToggle?.addEventListener('click', () => {
-  enabled = !enabled;
-  preference = enabled ? 'on' : 'off';
+  preference = automaticEnabled() ? 'off' : 'on';
   try { localStorage.setItem(storageKey, preference); } catch {}
-  for (const state of states.values()) state.blocked = false;
-  updateToggle();
+  for (const state of states.values()) {
+    state.interrupted = false;
+    state.denied = false;
+    if (preference === 'off') state.playButton.hidden = true;
+  }
+  syncToggle();
+  schedulePlayback();
 });
+
+for (const event of ['scroll', 'resize', 'pageshow', 'load']) {
+  addEventListener(event, schedulePlayback, {passive: true});
+}
+visualViewport?.addEventListener('resize', schedulePlayback);
+visualViewport?.addEventListener('scroll', schedulePlayback);
 motion.addEventListener('change', () => {
-  if (preference === 'on' || preference === 'off') return;
-  enabled = !motion.matches;
-  updateToggle();
+  syncToggle();
+  schedulePlayback();
 });
-document.addEventListener('visibilitychange', refreshPlayback);
-updateToggle();
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    // Hidden tabs may stop delivering animation frames.
+    for (const [video, state] of states) stopAutomatic(video, state);
+  } else {
+    refreshPlayback();
+  }
+});
+if ('ResizeObserver' in window && recordings.length) {
+  const videoLayout = new ResizeObserver(schedulePlayback);
+  recordings.forEach(video => videoLayout.observe(video));
+  if (siteHeader) videoLayout.observe(siteHeader);
+}
+syncToggle();
+schedulePlayback();
+
+
 
 const tables = [...document.querySelectorAll('.table-scroll')];
 function updateTable(wrapper) {
@@ -144,13 +234,13 @@ addEventListener('resize', updateTables);
 document.fonts?.ready.then(updateTables);
 for (const details of document.querySelectorAll('details')) {
   details.addEventListener('toggle', () => {
-    refreshPlayback();
+    schedulePlayback();
     updateTables();
   });
 }
 updateTables();
 
-const figureLinks = [...document.querySelectorAll('.figure-preview')];
+const figureLinks = [...document.querySelectorAll('.figure-preview, .figure-inspect')];
 if (figureLinks.length && typeof HTMLDialogElement !== 'undefined' &&
     typeof HTMLDialogElement.prototype.showModal === 'function') {
   const dialog = document.createElement('dialog');
@@ -171,8 +261,11 @@ if (figureLinks.length && typeof HTMLDialogElement !== 'undefined' &&
 
   function size() {
     if (!picture.naturalWidth) return;
-    picture.style.width = zoom === 'fit' ? '100%' : (picture.naturalWidth * Number(zoom)) + 'px';
-    picture.style.maxWidth = zoom === 'fit' ? picture.naturalWidth + 'px' : 'none';
+    const scale = zoom === 'fit'
+      ? Math.min(1, pan.clientWidth / picture.naturalWidth, pan.clientHeight / picture.naturalHeight)
+      : Number(zoom);
+    picture.style.width = (picture.naturalWidth * scale) + 'px';
+    picture.style.maxWidth = 'none';
     for (const button of zoomButtons) button.setAttribute('aria-pressed', String(zoom === button.dataset.zoom));
   }
 
@@ -180,7 +273,7 @@ if (figureLinks.length && typeof HTMLDialogElement !== 'undefined' &&
     link.setAttribute('aria-haspopup', 'dialog');
     link.addEventListener('click', event => {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      const preview = link.querySelector('img');
+      const preview = link.closest('figure')?.querySelector('.figure-preview img');
       if (!preview) return;
       event.preventDefault();
       origin = link;
@@ -188,7 +281,7 @@ if (figureLinks.length && typeof HTMLDialogElement !== 'undefined' &&
       zoom = 'fit';
       dialog.querySelector('h2').textContent = preview.alt || 'Inspect figure';
       if (!picture.isConnected) pan.append(picture);
-      picture.src = preview.currentSrc || preview.src;
+      picture.src = link.href;
       dialog.showModal();
       size();
       pan.scrollTo(0, 0);
