@@ -418,25 +418,35 @@
       "source_video_duration": null,
       "source_video_packets": 2813,
       "source_decoded_frames": 2813,
-      "output_decoded_frames": 2813,
+      "output_decoded_frames": 1709,
       "video": "media/recordings/staircase-playback.mp4",
-      "video_sha256": "e98a919b3a47c65a2e43085f1b9ae8404ba0692440e949be83eac9b4b7d7dae7",
-      "bytes": 3780118,
-      "video_duration": 111.297,
-      "output_video_packets": 2813,
+      "video_sha256": "a368f32a8834cb581a966407cb0fde13c7483c5f9da66530ff7aeca2e8d85b97",
+      "bytes": 4754115,
+      "video_duration": 67.984063,
+      "output_video_packets": 1709,
       "width": 960,
       "height": 516,
       "poster": "media/recordings/staircase-playback.jpg",
       "poster_sha256": "fd366ea1222753b1be10eee95390a64b596c0dcd4da124960c95f1cbaa82d36e",
       "poster_time_seconds": 27.77,
       "poster_bytes": 15752,
-      "full_supplied_visual_timeline": true,
+      "full_supplied_visual_timeline": false,
       "speed_changed": false,
       "frame_interpolation": false,
       "cropped": false,
       "audio": "omitted",
       "publication_basis": "Explicit user confirmation of all supplied media/artifact permissions; no new reuse license assigned; report-derived terms retained where applicable.",
-      "attribution": "CC BY 4.0; Bhuvan Lakhera and Deepan Muthirayan; source report-media attribution retained"
+      "attribution": "CC BY 4.0; Bhuvan Lakhera and Deepan Muthirayan; source report-media attribution retained",
+      "previous_full_length_derivative": {
+        "sha256": "e98a919b3a47c65a2e43085f1b9ae8404ba0692440e949be83eac9b4b7d7dae7",
+        "duration_seconds": 111.297,
+        "bytes": 3780118
+      },
+      "excerpt_interval_seconds": [
+        0,
+        68
+      ],
+      "display_duration_seconds": 68
     }
   ],
   "approved_for_actuation": false
