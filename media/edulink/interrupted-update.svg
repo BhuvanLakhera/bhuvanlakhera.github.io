@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="534" viewBox="0 0 800 534" role="img" aria-labelledby="title desc">
+  <title id="title">Direct writes versus staged content updates</title>
+  <desc id="desc">Both approaches begin with the complete old bundle. A direct write overwrites it and leaves an incomplete file when the stream fails. The guarded importer stages the incoming bundle beside the active file, removes the staging file on a handled failure, and preserves the old complete bundle. A successful retry verifies the digest, flushes the file and atomically replaces the active path.</desc>
+  <rect width="800" height="534" rx="12" fill="#ffffff"/>
+  <g font-family="system-ui, Segoe UI, Arial, sans-serif" fill="#182431" text-anchor="middle">
+    <text x="30" y="35" font-size="18" font-weight="700" fill="#235b91" letter-spacing="1.2" text-anchor="start">2026 / STANDALONE IMPORTER</text>
+    <text x="30" y="68" font-size="27" font-weight="700" text-anchor="start">What if an update stops halfway?</text>
+    <rect x="26" y="88" width="366" height="354" rx="9" fill="#f7f9fb" stroke="#dce2e8"/>
+    <rect x="408" y="88" width="366" height="354" rx="9" fill="#f7f9fb" stroke="#dce2e8"/>
+    <text x="209" y="124" font-size="25" font-weight="700">Direct write</text>
+    <text x="591" y="124" font-size="25" font-weight="700" fill="#235b91">Guarded import</text>
+    <g fill="#fff" stroke="#c8d3df"><rect x="48" y="143" width="322" height="57" rx="7"/><rect x="430" y="143" width="322" height="57" rx="7"/></g>
+    <text x="209" y="178" font-size="20" font-weight="600">Complete old bundle</text>
+    <text x="591" y="178" font-size="20" font-weight="600">Complete old bundle</text>
+    <g fill="none" stroke="#8291a2" stroke-width="2.4"><path d="M209 201V220m-6-7 6 7 6-7M591 201V220m-6-7 6 7 6-7"/></g>
+    <g fill="#fff" stroke="#c8d3df"><rect x="48" y="225" width="322" height="64" rx="7"/><rect x="430" y="225" width="322" height="64" rx="7"/></g>
+    <text x="209" y="250" font-size="21" font-weight="650">Overwrite active file</text><text x="209" y="275" font-size="18" fill="#526174">Old bytes are lost</text>
+    <text x="591" y="250" font-size="21" font-weight="650">Write temporary file</text><text x="591" y="275" font-size="18" fill="#526174">Active file stays untouched</text>
+    <g fill="none" stroke="#a15a45" stroke-width="2" stroke-dasharray="4 4"><path d="M209 290V307M591 290V307"/></g>
+    <text x="209" y="330" font-size="20" font-weight="700" fill="#a15a45">Transfer interrupted</text><text x="591" y="330" font-size="20" font-weight="700" fill="#a15a45">Transfer interrupted</text>
+    <g fill="none" stroke="#8291a2" stroke-width="2.4"><path d="M209 338V354m-6-7 6 7 6-7M591 338V354m-6-7 6 7 6-7"/></g>
+    <rect x="48" y="359" width="322" height="63" rx="7" fill="#f8ede8" stroke="#b87460"/><text x="209" y="385" font-size="22" font-weight="700" fill="#8f4735">Incomplete active file</text><text x="209" y="408" font-size="18" fill="#744c42">Old content unavailable</text>
+    <rect x="430" y="359" width="322" height="63" rx="7" fill="#e8f4ef" stroke="#418579"/><text x="591" y="385" font-size="22" font-weight="700" fill="#21695d">Old bundle preserved</text><text x="591" y="408" font-size="18" fill="#3e6a62">Temporary file removed</text>
+    <text x="30" y="475" font-size="20" font-weight="700" text-anchor="start">On a successful guarded retry:</text>
+    <g font-size="20" font-weight="650" fill="#235b91"><text x="94" y="508">Stage</text><text x="295" y="508">Verify SHA-256</text><text x="505" y="508">Flush</text><text x="700" y="508">Replace</text></g>
+    <g stroke="#235b91" stroke-width="2.5" fill="none"><path d="M143 501H192m-8-6 8 6-8 6M390 501H452m-8-6 8 6-8 6M555 501H618m-8-6 8 6-8 6"/></g>
+  </g>
+</svg>

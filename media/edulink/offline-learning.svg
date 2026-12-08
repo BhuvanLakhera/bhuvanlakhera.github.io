@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="506" viewBox="0 0 800 506" role="img" aria-labelledby="title desc">
+  <title id="title">How the 2025 EduLink prototype worked</title>
+  <desc id="desc">An online content source synchronizes updates when internet is available. A Raspberry Pi 4B hosts Kolibri and local lessons. Student devices access those lessons in browsers over local Wi-Fi.</desc>
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#235b91"/></marker></defs>
+  <rect width="800" height="506" rx="12" fill="#ffffff"/>
+  <g font-family="system-ui, Segoe UI, Arial, sans-serif" fill="#182431">
+    <text x="30" y="37" font-size="18" font-weight="700" fill="#235b91" letter-spacing="1.2">2025 / TEAM CAPSTONE</text>
+    <text x="30" y="70" font-size="28" font-weight="700">Learning without continuous internet</text>
+    <rect x="190" y="94" width="420" height="64" rx="9" fill="#edf2f6" stroke="#c8d3df"/>
+    <text x="400" y="120" font-size="23" font-weight="650" text-anchor="middle">Online content source</text>
+    <text x="400" y="144" font-size="18" fill="#526174" text-anchor="middle">Lesson updates</text>
+    <path d="M400 159V213" fill="none" stroke="#235b91" stroke-width="2.5" stroke-dasharray="6 5" marker-end="url(#arrow)"/>
+    <text x="415" y="187" font-size="18" fill="#526174">When internet is available</text>
+    <rect x="152" y="220" width="496" height="91" rx="9" fill="#e8f2f5" stroke="#235b91" stroke-width="2"/>
+    <g fill="none" stroke="#235b91" stroke-width="2.5"><rect x="177" y="239" width="53" height="53" rx="5"/><rect x="192" y="254" width="23" height="23" rx="2"/><path d="M192 249V244M203 249V244M214 249V244M192 287V282M203 287V282M214 287V282"/></g>
+    <text x="252" y="257" font-size="25" font-weight="700">Raspberry Pi 4B</text>
+    <text x="252" y="286" font-size="20" fill="#526174">Kolibri + locally stored lessons</text>
+    <path d="M400 312V357M150 389V357H650V389M400 357V389" fill="none" stroke="#235b91" stroke-width="2.5"/>
+    <rect x="308" y="329" width="184" height="38" rx="19" fill="#235b91"/>
+    <text x="400" y="354" font-size="20" font-weight="650" text-anchor="middle" fill="#fff">Local Wi-Fi</text>
+    <g text-anchor="middle">
+      <rect x="40" y="389" width="220" height="74" rx="8" fill="#f3f6f9" stroke="#c8d3df"/><text x="150" y="420" font-size="21" font-weight="650">Student device</text><text x="150" y="446" font-size="18" fill="#526174">Browser</text>
+      <rect x="290" y="389" width="220" height="74" rx="8" fill="#f3f6f9" stroke="#c8d3df"/><text x="400" y="420" font-size="21" font-weight="650">Student device</text><text x="400" y="446" font-size="18" fill="#526174">Browser</text>
+      <rect x="540" y="389" width="220" height="74" rx="8" fill="#f3f6f9" stroke="#c8d3df"/><text x="650" y="420" font-size="21" font-weight="650">Student device</text><text x="650" y="446" font-size="18" fill="#526174">Browser</text>
+    </g>
+    <text x="400" y="491" font-size="18" fill="#526174" text-anchor="middle">Stored lessons remain available on the local network.</text>
+  </g>
+</svg>
