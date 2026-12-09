@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="480" viewBox="0 0 1000 480" role="img" aria-labelledby="title desc">
+  <title id="title">Smart Medicine Dispenser functional architecture</title>
+  <desc id="desc">In the Arduino prototype, a control input goes to Arduino firmware, actuator drivers, then the dispensing mechanism. In the later team design, a browser or QR input is processed by a Raspberry Pi before reaching the Arduino control layer.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" viewBox="0 0 8 8" refX="7" refY="4" orient="auto">
+      <path d="M0 0L8 4L0 8Z" fill="#8ea3bf"/>
+    </marker>
+    <style>
+      .heading,.label,.note {font-family:system-ui,sans-serif;fill:#e9f1fc}
+      .heading {font-size:28px;font-weight:650}
+      .label {font-size:22px;text-anchor:middle}
+      .note {font-size:19px;fill:#b6c8df}
+      .box {fill:#192636;stroke:#58718f;stroke-width:2}
+      .owned {fill:#153041;stroke:#66c9ed;stroke-width:3}
+      .arrow {fill:none;stroke:#8ea3bf;stroke-width:2;marker-end:url(#arrow)}
+    </style>
+  </defs>
+  <rect width="1000" height="480" rx="16" fill="#101a26"/>
+  <text class="heading" x="34" y="58">Arduino dispensing prototype</text>
+  <g>
+    <rect class="box" x="34" y="82" width="180" height="76" rx="10"/>
+    <rect class="owned" x="254" y="82" width="200" height="76" rx="10"/>
+    <rect class="owned" x="494" y="82" width="200" height="76" rx="10"/>
+    <rect class="box" x="734" y="82" width="232" height="76" rx="10"/>
+    <path class="arrow" d="M214 120H247 M454 120H487 M694 120H727"/>
+    <text class="label" x="124" y="128">Control input</text>
+    <text class="label" x="354" y="128">Arduino firmware</text>
+    <text class="label" x="594" y="128">Actuator drivers</text>
+    <text class="label" x="850" y="114"><tspan x="850">Dispensing</tspan><tspan x="850" dy="25">mechanism</tspan></text>
+  </g>
+  <text class="note" x="34" y="197">Blue outline marks my work on Arduino hardware, firmware and driver interfaces.</text>
+  <path d="M34 228H966" stroke="#33495f"/>
+  <text class="heading" x="34" y="282">Later team design</text>
+  <g>
+    <rect class="box" x="34" y="305" width="198" height="76" rx="10"/>
+    <rect class="box" x="272" y="305" width="264" height="76" rx="10"/>
+    <rect class="box" x="576" y="305" width="390" height="76" rx="10"/>
+    <path class="arrow" d="M232 343H265 M536 343H569"/>
+    <text class="label" x="133" y="351">Browser / QR input</text>
+    <text class="label" x="404" y="336"><tspan x="404">Raspberry Pi access</tspan><tspan x="404" dy="25">and QR processing</tspan></text>
+    <text class="label" x="771" y="351">Arduino dispensing control</text>
+  </g>
+  <text class="note" x="34" y="424">The lower row shows the team’s proposed access path.</text>
+</svg>
