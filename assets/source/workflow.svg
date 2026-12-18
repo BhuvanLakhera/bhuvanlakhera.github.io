@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700" viewBox="0 0 1200 700" role="img" aria-labelledby="title desc">
+<title id="title">Robot Policy Tools: interface checks and offline signal analysis</title>
+<desc id="desc">The caller supplies labeled observations and raw actions. The toolkit validates observations and converts validated actions into joint targets. Policy inference and physical control remain external. A separate offline path validates sampled signals and summarizes tracking error, differences, RMS and mean square.</desc>
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#64748b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<rect width="1200" height="700" rx="20" fill="#f4f7fa"/>
+<g font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#17324d">
+<text x="40" y="52" font-size="31" font-weight="700">Robot Policy Tools</text>
+<text x="40" y="83" font-size="19" fill="#52657a">Explicit interface contracts and sampled-signal metrics</text>
+<text x="40" y="126" font-size="17" font-weight="700" letter-spacing="1.4">01 / POLICY INTERFACE</text>
+<rect x="40" y="145" width="1120" height="204" rx="12" fill="#ffffff" stroke="#cbd5e1"/>
+<rect x="61" y="169" width="240" height="151" rx="9" fill="#edf2f7" stroke="#c2cfdb"/>
+<text x="181" y="198" font-size="20" font-weight="700" text-anchor="middle">Caller inputs</text>
+<text x="181" y="225" font-size="17" text-anchor="middle">Observations B × H × F</text>
+<text x="181" y="250" font-size="16" text-anchor="middle">Joint labels · units · time</text>
+<text x="181" y="279" font-size="15" text-anchor="middle" fill="#52657a">Caller builds history</text>
+<path d="M302 244 H326" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="330" y="169" width="250" height="151" rx="9" fill="#e6f3f1" stroke="#20847b" stroke-width="2"/>
+<text x="455" y="198" font-size="20" font-weight="700" text-anchor="middle">Validate inputs</text>
+<text x="455" y="225" font-size="17" text-anchor="middle">PolicyContract</text>
+<text x="455" y="250" font-size="15" text-anchor="middle">Shape · finite values · labels</text>
+<text x="455" y="275" font-size="15" text-anchor="middle">History order · freshness</text>
+<path d="M581 244 H604" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="608" y="169" width="228" height="151" rx="9" fill="#edf2f7" stroke="#c2cfdb" stroke-dasharray="7 4"/>
+<text x="722" y="198" font-size="20" font-weight="700" text-anchor="middle">Policy inference</text>
+<text x="722" y="225" font-size="17" text-anchor="middle">External to toolkit</text>
+<text x="722" y="255" font-size="16" text-anchor="middle">Raw actions B × J</text>
+<text x="722" y="279" font-size="15" text-anchor="middle" fill="#52657a">Caller runs model</text>
+<path d="M837 244 H860" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="864" y="169" width="275" height="151" rx="9" fill="#e6f3f1" stroke="#20847b" stroke-width="2"/>
+<text x="1001" y="198" font-size="20" font-weight="700" text-anchor="middle">Map joint targets</text>
+<text x="1001" y="225" font-size="17" text-anchor="middle">ActionSpec + PolicyContract</text>
+<text x="1001" y="250" font-size="15" text-anchor="middle">Validate · optional raw clip</text>
+<text x="1001" y="275" font-size="15" text-anchor="middle">Offset + scale × action</text>
+<text x="40" y="394" font-size="17" font-weight="700" letter-spacing="1.4">02 / OFFLINE SIGNAL ANALYSIS</text>
+<rect x="40" y="414" width="1120" height="187" rx="12" fill="#ffffff" stroke="#cbd5e1"/>
+<rect x="61" y="438" width="240" height="139" rx="9" fill="#edf2f7" stroke="#c2cfdb"/>
+<text x="181" y="468" font-size="20" font-weight="700" text-anchor="middle">Sampled signals</text>
+<text x="181" y="495" font-size="16" text-anchor="middle">Commands · measurements</text>
+<text x="181" y="519" font-size="16" text-anchor="middle">Actions · joint velocity</text>
+<text x="181" y="543" font-size="16" text-anchor="middle">Torque · reset segments</text>
+<path d="M302 507 H326" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="330" y="438" width="250" height="139" rx="9" fill="#e6f3f1" stroke="#20847b" stroke-width="2"/>
+<text x="455" y="468" font-size="20" font-weight="700" text-anchor="middle">Signal</text>
+<text x="455" y="495" font-size="16" text-anchor="middle">Rectangular finite samples</text>
+<text x="455" y="519" font-size="16" text-anchor="middle">Time · rate · units</text>
+<text x="455" y="543" font-size="16" text-anchor="middle">Episode boundaries</text>
+<path d="M581 507 H604" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="608" y="438" width="531" height="139" rx="9" fill="#e6f3f1" stroke="#20847b" stroke-width="2"/>
+<text x="873" y="468" font-size="20" font-weight="700" text-anchor="middle">Compute per-axis summaries</text>
+<text x="629" y="497" font-size="17">Tracking MAE</text><text x="629" y="524" font-size="17">RMS · mean square</text>
+<text x="878" y="497" font-size="17">First / second / third differences</text><text x="878" y="524" font-size="17">Optional time normalization</text>
+<text x="873" y="554" font-size="15" text-anchor="middle" fill="#52657a">Difference windows do not cross declared resets</text>
+<rect x="40" y="628" width="18" height="18" rx="3" fill="#e6f3f1" stroke="#20847b" stroke-width="2"/>
+<text x="68" y="643" font-size="16">Toolkit</text>
+<rect x="190" y="628" width="18" height="18" rx="3" fill="#edf2f7" stroke="#c2cfdb"/>
+<text x="218" y="643" font-size="16">Caller or external system</text>
+<text x="40" y="678" font-size="16" fill="#52657a">Python standard library only · No inference engine, robot transport or actuation safety certification</text>
+</g></svg>

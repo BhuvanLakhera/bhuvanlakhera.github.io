@@ -1,7 +1,7 @@
 
 'use strict';
 
-const recordings = [...document.querySelectorAll('video')];
+const recordings = [...document.querySelectorAll('.video-card video')];
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const hover = matchMedia('(any-hover: hover)');
 const automaticToggle = document.querySelector('[data-autoplay-toggle]');
@@ -306,11 +306,148 @@ for (const button of document.querySelectorAll('[data-copy-email]')) {
   button.addEventListener('click', async () => {
     const input = document.getElementById('email-address');
     const status = document.getElementById('copy-status');
-    try { await navigator.clipboard.writeText(input.value); status.textContent = 'Email copied.'; }
-    catch (_) { input.focus(); input.select(); status.textContent = 'Address selected. Press Ctrl+C or Command+C to copy.'; }
+    status.classList.remove('visually-hidden');
+    try {
+      await navigator.clipboard.writeText(input.value);
+      status.textContent = 'Email copied.';
+      clearTimeout(button.feedback);
+      button.feedback = setTimeout(() => status.classList.add('visually-hidden'), 3200);
+    }
+    catch (_) { input.hidden = false; input.focus(); input.select(); status.textContent = 'Address selected. Copy it from the field above.'; }
   });
 }
 if (document.body.dataset.page === 'home') {
   const legacy = {'#research':'projects/quadruped/evaluation.html','#demos':'projects/quadruped/index.html#chapters','#experience':'experience.html','#top':'#about'};
   if (legacy[location.hash]) location.replace(legacy[location.hash]);
+}
+
+// One navigation across the project pages and the landing page.
+const menu = document.querySelector('.menu');
+const navigation = document.querySelector('.topnav');
+function setMenu(open) {
+  menu.setAttribute('aria-expanded', String(open));
+  menu.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
+  navigation.classList.toggle('open', open);
+}
+menu.addEventListener('click', () => setMenu(!navigation.classList.contains('open')));
+document.addEventListener('click', e => {
+  if (!menu.contains(e.target)) setMenu(false);
+});
+document.addEventListener('focusin', e => {
+  if (!siteHeader.contains(e.target)) setMenu(false);
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && navigation.classList.contains('open')) {
+    setMenu(false);
+    menu.focus();
+  }
+});
+matchMedia('(max-width:760px)').addEventListener('change', () => setMenu(false));
+const home = document.body.dataset.page === 'home';
+const destinations = home ? ['about','featured-research','projects','work-experience','contact']
+  .map(id => document.getElementById(id)) : [];
+const topLinks = [...navigation.querySelectorAll('[data-nav]')];
+function updateNavigation() {
+  const bottom = document.documentElement.scrollHeight - innerHeight;
+  siteHeader.classList.toggle('scrolled', scrollY > 8);
+  if (!home) {
+    siteHeader.style.setProperty('--progress', Math.min(1,Math.max(0,scrollY/(bottom||1))));
+    return;
+  }
+  let here = 0;
+  destinations.forEach((section,i) => {
+    if (section.getBoundingClientRect().top < innerHeight*.35) here = i;
+  });
+  if (scrollY >= bottom - 4) here = destinations.length-1;
+  topLinks.forEach((a,i) => {
+    if (here === i) a.setAttribute('aria-current','location');
+    else a.removeAttribute('aria-current');
+  });
+}
+let ticking = false;
+function queueUpdate() {
+  if (ticking) return;
+  ticking = true;
+  requestAnimationFrame(() => { updateNavigation(); ticking = false; });
+}
+for (const event of ['scroll','resize','pageshow']) addEventListener(event, queueUpdate, {passive:true});
+if (window.ResizeObserver) new ResizeObserver(queueUpdate).observe(document.body);
+updateNavigation();
+
+// Use native video controls. Opening the player is always an explicit choice.
+const cinema = document.getElementById('cinema');
+if (cinema?.showModal) {
+  const player = cinema.querySelector('video');
+  const clips = [...cinema.querySelectorAll('[data-clip]')];
+  const close = cinema.querySelector('.close-cinema');
+  const message = cinema.querySelector('.film-error');
+  let trigger;
+  function showClip(button) {
+    const {clip, title, type, note, dest} = button.dataset;
+    clips.forEach(item => item.setAttribute('aria-pressed',String(button===item)));
+    cinema.querySelector('#film-caption').textContent = note;
+    cinema.querySelector('#film-title').textContent = title;
+    cinema.querySelector('#film-kind').textContent = type;
+    cinema.querySelector('#film-source').href = dest;
+    message.querySelector('a').href = dest;
+    message.hidden = true;
+    player.setAttribute('aria-label', title + ', ' + type);
+    player.poster = 'media/recordings/' + clip + '.jpg';
+    player.src = 'media/recordings/' + clip + '.mp4';
+    player.play().catch(error => {
+      if (error.name === 'NotSupportedError' && cinema.open) message.hidden = false;
+    });
+  }
+  player.addEventListener('error', () => {
+    if (player.hasAttribute('src')) message.hidden = false;
+  });
+  document.querySelectorAll('[data-watch]').forEach(link => {
+    link.setAttribute('aria-haspopup','dialog');
+    link.addEventListener('click', event => {
+      if (event.ctrlKey||event.metaKey||event.shiftKey||event.altKey) return;
+      event.preventDefault();
+      trigger = link;
+      cinema.showModal();
+      cinema.scrollTop = 0;
+      close.focus({preventScroll:true});
+      showClip(clips.find(b => b.dataset.clip === link.dataset.watch));
+    });
+  });
+  clips.forEach(b => b.addEventListener('click', () => showClip(b)));
+  close.addEventListener('click', () => cinema.close());
+  cinema.addEventListener('click', event => {
+    if (event.target === cinema) cinema.close();
+  });
+  cinema.addEventListener('close', () => {
+    player.pause();
+    player.removeAttribute('src');
+    player.load();
+    trigger?.focus({preventScroll:true});
+  });
+  // Avoid a resumed clip when returning from a case study via browser history.
+  addEventListener('pagehide', () => { if (cinema.open) cinema.close(); });
+}
+
+// Endpoint completion in the three conditions from the evaluation chapter.
+const conditions = document.querySelector('.conditions');
+if (conditions) {
+  conditions.hidden=false;
+  const bars=document.querySelectorAll('.trial-bars i');
+  const values=document.querySelectorAll('.trial-bars b');
+  const options=conditions.querySelectorAll('button');
+  for (const option of options) {
+    option.addEventListener('click', () => {
+      for (const b of options) b.setAttribute('aria-pressed',String(b===option));
+      const counts=option.dataset.results.split(',').map(Number);
+      const caption = document.querySelector('.standard-label');
+      caption.textContent = ['Standard conditions','Slippery material','Velocity disturbance'][Array.from(options).indexOf(option)];
+      caption.nextElementSibling.querySelectorAll('strong').forEach((value,i) => {
+        value.textContent = counts[i] + '/128';
+      });
+      counts.forEach((n,i)=>{
+        bars[i].style.width=n/128*100+'%';
+        values[i].firstChild.nodeValue=String(n);
+      });
+    });
+  }
 }
